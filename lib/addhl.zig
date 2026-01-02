@@ -1,18 +1,15 @@
 const hilo32 = @import("../types/hilo.zig").hilo32;
-pub fn add32(a: u32, b: u32) hilo32 {
-    var result: hilo32 = .{ 0, 0 };
-    var lo = a ^ b;
-    var carry = (a & b) << 1;
-
-    while (carry != 0) : (carry = (lo & carry) << 1) {
-        lo = lo ^ carry;
+pub inline fn add32(a: u32, b: u32, cin: ?u32) hilo32 {
+    var real_cin: u32 = 0;
+    if (cin != null) {
+        real_cin = cin.?;
     }
 
-    var hi: u32 = 0;
-    if (lo < a) {
-        hi = 1;
-    }
-    result.lo = lo;
-    result.hi = hi;
-    return result;
+    var lo = a +% b;
+    const carry1: u32 = if (lo < a) 1 else 0;
+
+    lo = lo +% real_cin;
+    const carry2: u32 = if (lo < real_cin) 1 else 0;
+
+    return hilo32{ .lo = lo, .hi = carry1 + carry2 };
 }
